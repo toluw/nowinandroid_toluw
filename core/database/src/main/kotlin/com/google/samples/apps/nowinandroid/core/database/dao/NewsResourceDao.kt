@@ -97,6 +97,12 @@ interface NewsResourceDao {
     ): Flow<List<String>>
 
     /**
+     * Inserts or updates [newsResourceEntity] in the db under the specified primary key
+     */
+    @Upsert
+    suspend fun upsertNewsResource(newsResourceEntity: NewsResourceEntity)
+
+    /**
      * Inserts or updates [newsResourceEntities] in the db under the specified primary keys
      */
     @Upsert

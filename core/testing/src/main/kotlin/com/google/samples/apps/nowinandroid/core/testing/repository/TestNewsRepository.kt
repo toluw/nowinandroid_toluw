@@ -48,6 +48,16 @@ class TestNewsRepository : NewsRepository {
             result
         }
 
+    override suspend fun updateNewsResource(newsResource: NewsResource) {
+        val current = newsResourcesFlow.replayCache.firstOrNull().orEmpty()
+        val updated = if (current.any { it.id == newsResource.id }) {
+            current.map { if (it.id == newsResource.id) newsResource else it }
+        } else {
+            current + newsResource
+        }
+        newsResourcesFlow.tryEmit(updated)
+    }
+
     /**
      * A test-only API to allow controlling the list of news resources from tests.
      */

@@ -26,8 +26,11 @@ import com.google.samples.apps.nowinandroid.core.model.data.NewsResource
 import com.google.samples.apps.nowinandroid.core.network.demo.DemoNiaNetworkDataSource
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 /**
@@ -40,6 +43,8 @@ class FakeNewsRepository @Inject constructor(
     @Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,
     private val datasource: DemoNiaNetworkDataSource,
 ) : NewsRepository {
+
+    private val updatedNewsResources = MutableStateFlow<Map<String, NewsResource>>(emptyMap())
 
     override fun getNewsResources(
         query: NewsResourceQuery,
@@ -65,7 +70,15 @@ class FakeNewsRepository @Inject constructor(
                     }
                     .map { it.asExternalModel(topics) },
             )
-        }.flowOn(ioDispatcher)
+        }
+            .combine(updatedNewsResources) { newsResources, updates ->
+                newsResources.map { updates[it.id] ?: it }
+            }
+            .flowOn(ioDispatcher)
+
+    override suspend fun updateNewsResource(newsResource: NewsResource) {
+        updatedNewsResources.update { it + (newsResource.id to newsResource) }
+    }
 
     override suspend fun syncWith(synchronizer: Synchronizer) = true
 }

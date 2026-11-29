@@ -47,4 +47,11 @@ interface NewsRepository : Syncable {
             filterNewsIds = null,
         ),
     ): Flow<List<NewsResource>>
+
+    /**
+     * Updates the given [newsResource].
+     */
+    suspend fun updateNewsResource(
+        newsResource: NewsResource,
+    )
 }

@@ -375,4 +375,26 @@ class OfflineFirstNewsRepositoryTest {
             // Notifier should not have been called bc all news resources existed previously
             assertTrue(notifier.addedNewsResources.isEmpty())
         }
+
+    @Test
+    fun offlineFirstNewsRepository_update_news_resource_upserts_in_dao() =
+        testScope.runTest {
+            niaPreferencesDataSource.setShouldHideOnboarding(false)
+            subject.syncWith(synchronizer)
+
+            val existing = subject.getNewsResources().first().first()
+            val updated = existing.copy(note = "Updated note")
+
+            subject.updateNewsResource(updated)
+
+            val fromDb = newsResourceDao.getNewsResources(
+                useFilterNewsIds = true,
+                filterNewsIds = setOf(existing.id),
+            )
+                .first()
+                .map(PopulatedNewsResource::asExternalModel)
+                .single()
+
+            assertEquals("Updated note", fromDb.note)
+        }
 }
