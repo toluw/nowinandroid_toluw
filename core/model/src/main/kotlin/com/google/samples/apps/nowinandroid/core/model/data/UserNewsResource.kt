@@ -53,6 +53,11 @@ data class UserNewsResource internal constructor(
         hasBeenViewed = newsResource.id in userData.viewedNewsResources,
         note = newsResource.note,
     )
+
+
+    fun addNote(note: String): UserNewsResource{
+        return  this.copy(note = note)
+    }
 }
 
 fun List<NewsResource>.mapToUserNewsResources(userData: UserData): List<UserNewsResource> =
