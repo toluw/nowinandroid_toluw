@@ -104,6 +104,8 @@ internal fun BookmarksScreen(
             undoBookmarkRemoval = viewModel::undoBookmarkRemoval,
             clearUndoState = viewModel::clearUndoState,
             onUpdateNote = viewModel::shouldShowNoteBottomSheet,
+            onToggleSelection = {},
+            onInitMultiSelect = {},
         )
 
         val activeUserNewsResource = viewModel.activeUserNewsResource
@@ -143,6 +145,8 @@ internal fun BookmarksScreen(
     undoBookmarkRemoval: () -> Unit = {},
     clearUndoState: () -> Unit = {},
     onUpdateNote: (UserNewsResource) -> Unit = {},
+    onToggleSelection: (String) -> Unit = {},
+    onInitMultiSelect: (String) -> Unit = {},
 ) {
     val bookmarkRemovedMessage = stringResource(id = R.string.feature_bookmarks_api_removed)
     val undoText = stringResource(id = R.string.feature_bookmarks_api_undo)
@@ -174,6 +178,8 @@ internal fun BookmarksScreen(
                 isMultiSelectOn = isMultiSelectOn,
                 numSelected = numSelected,
                 onUpdateNote = onUpdateNote,
+                onToggleSelection = onToggleSelection,
+                onInitMultiSelect = onInitMultiSelect,
             )
         } else {
             EmptyState(modifier)
@@ -204,6 +210,8 @@ private fun BookmarksGrid(
     isMultiSelectOn: Boolean = false,
     numSelected: Int = 0,
     onUpdateNote: (UserNewsResource) -> Unit = {},
+    onToggleSelection: (String) -> Unit = {},
+    onInitMultiSelect: (String) -> Unit = {},
 ) {
     val scrollableState = rememberLazyStaggeredGridState()
     TrackScrollJank(scrollableState = scrollableState, stateName = "bookmarks:grid")
@@ -230,6 +238,8 @@ private fun BookmarksGrid(
                 onNewsResourceViewed = onNewsResourceViewed,
                 onTopicClick = onTopicClick,
                 onUpdateNote = onUpdateNote,
+                onToggleSelection = onToggleSelection,
+                onInitMultiSelect = onInitMultiSelect,
             )
             item(span = StaggeredGridItemSpan.FullLine) {
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))

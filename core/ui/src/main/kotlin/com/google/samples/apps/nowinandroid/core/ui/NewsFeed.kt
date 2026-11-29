@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
+import com.google.samples.apps.nowinandroid.core.analytics.AnalyticsHelper
 import com.google.samples.apps.nowinandroid.core.analytics.LocalAnalyticsHelper
 import com.google.samples.apps.nowinandroid.core.designsystem.theme.NiaTheme
 import com.google.samples.apps.nowinandroid.core.model.data.SelectionUserNewsResource
@@ -55,7 +56,9 @@ fun LazyStaggeredGridScope.newsFeed(
     onNewsResourceViewed: (String) -> Unit,
     onTopicClick: (String) -> Unit,
     onExpandedCardClick: () -> Unit = {},
-    onUpdateNote: (UserNewsResource) -> Unit = {}
+    onUpdateNote: (UserNewsResource) -> Unit = {},
+    onToggleSelection: (String) -> Unit = {},
+    onInitMultiSelect: (String) -> Unit = {}
 ) {
     when (feedState) {
         NewsFeedUiState.Loading -> Unit
@@ -78,13 +81,36 @@ fun LazyStaggeredGridScope.newsFeed(
                     isSelected = selectionUserNewsResource.isSelected,
                     isBookmarked = userNewsResource.isSaved,
                     onClick = {
-                        onExpandedCardClick()
-                        analyticsHelper.logNewsResourceOpened(
-                            newsResourceId = userNewsResource.id,
-                        )
-                        launchCustomChromeTab(context, Uri.parse(userNewsResource.url), backgroundColor)
+                       handleClick(
+                           userNewsResource = userNewsResource,
+                           onExpandedCardClick = onExpandedCardClick,
+                           analyticsHelper = analyticsHelper,
+                           context = context,
+                           onNewsResourceViewed = onNewsResourceViewed,
+                           isFromBookMarkScreen = isFromBookMarkScreen,
+                           backgroundColor = backgroundColor,
+                           isMultiSelectOn = isMultiSelectOn,
+                           onToggleSelection = onToggleSelection
+                       )
+                    },
+                    onLongPressed = {
 
-                        onNewsResourceViewed(userNewsResource.id)
+                        if(isFromBookMarkScreen && !isMultiSelectOn){
+                            onInitMultiSelect(userNewsResource.id)
+                        }else{
+                            handleClick(
+                                userNewsResource = userNewsResource,
+                                onExpandedCardClick = onExpandedCardClick,
+                                analyticsHelper = analyticsHelper,
+                                context = context,
+                                onNewsResourceViewed = onNewsResourceViewed,
+                                isFromBookMarkScreen = isFromBookMarkScreen,
+                                backgroundColor = backgroundColor,
+                                isMultiSelectOn = isMultiSelectOn,
+                                onToggleSelection = onToggleSelection
+                            )
+                        }
+
                     },
                     hasBeenViewed = userNewsResource.hasBeenViewed,
                     onToggleBookmark = {
@@ -102,6 +128,33 @@ fun LazyStaggeredGridScope.newsFeed(
             }
         }
     }
+}
+
+
+fun handleClick(
+    userNewsResource: UserNewsResource,
+    onExpandedCardClick: () -> Unit,
+    analyticsHelper: AnalyticsHelper,
+    context: Context,
+    onNewsResourceViewed: (String) -> Unit,
+    isFromBookMarkScreen: Boolean,
+    backgroundColor: Int,
+    isMultiSelectOn: Boolean,
+    onToggleSelection: (String) -> Unit
+){
+
+    if(isMultiSelectOn && isFromBookMarkScreen){
+        onToggleSelection(userNewsResource.id)
+    }else{
+        onExpandedCardClick()
+        analyticsHelper.logNewsResourceOpened(
+            newsResourceId = userNewsResource.id,
+        )
+        launchCustomChromeTab(context, Uri.parse(userNewsResource.url), backgroundColor)
+
+        onNewsResourceViewed(userNewsResource.id)
+    }
+
 }
 
 fun launchCustomChromeTab(context: Context, uri: Uri, @ColorInt toolbarColor: Int) {
