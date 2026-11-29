@@ -25,6 +25,7 @@ import com.google.android.apps.common.testing.accessibility.framework.checks.Tex
 import com.google.android.apps.common.testing.accessibility.framework.matcher.ElementMatchers.withText
 import com.google.samples.apps.nowinandroid.core.designsystem.component.NiaBackground
 import com.google.samples.apps.nowinandroid.core.designsystem.theme.NiaTheme
+import com.google.samples.apps.nowinandroid.core.model.data.mapToSelectionUserNewsResources
 import com.google.samples.apps.nowinandroid.core.testing.util.DefaultTestDevices
 import com.google.samples.apps.nowinandroid.core.testing.util.captureForDevice
 import com.google.samples.apps.nowinandroid.core.testing.util.captureMultiDevice
@@ -76,7 +77,7 @@ class ForYouScreenScreenshotTests {
                     isSyncing = false,
                     onboardingUiState = NotShown,
                     feedState = Success(
-                        feed = userNewsResources,
+                        feed = userNewsResources.mapToSelectionUserNewsResources(),
                     ),
                     onTopicCheckedChanged = { _, _ -> },
                     saveFollowedTopics = {},
@@ -168,7 +169,7 @@ class ForYouScreenScreenshotTests {
                             .distinctBy { it.topic.id },
                     ),
                     feedState = Success(
-                        feed = userNewsResources,
+                        feed = userNewsResources.mapToSelectionUserNewsResources(),
                     ),
                     onTopicCheckedChanged = { _, _ -> },
                     saveFollowedTopics = {},
@@ -189,7 +190,7 @@ class ForYouScreenScreenshotTests {
                         isSyncing = true,
                         onboardingUiState = OnboardingUiState.Loading,
                         feedState = Success(
-                            feed = userNewsResources,
+                            feed = userNewsResources.mapToSelectionUserNewsResources(),
                         ),
                         onTopicCheckedChanged = { _, _ -> },
                         saveFollowedTopics = {},

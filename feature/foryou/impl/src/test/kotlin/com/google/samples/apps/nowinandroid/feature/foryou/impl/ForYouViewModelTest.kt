@@ -25,6 +25,7 @@ import com.google.samples.apps.nowinandroid.core.model.data.FollowableTopic
 import com.google.samples.apps.nowinandroid.core.model.data.NewsResource
 import com.google.samples.apps.nowinandroid.core.model.data.Topic
 import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.mapToSelectionUserNewsResources
 import com.google.samples.apps.nowinandroid.core.model.data.mapToUserNewsResources
 import com.google.samples.apps.nowinandroid.core.notifications.DEEP_LINK_NEWS_RESOURCE_ID_KEY
 import com.google.samples.apps.nowinandroid.core.testing.repository.TestNewsRepository
@@ -277,7 +278,9 @@ class ForYouViewModelTest {
         )
         assertEquals(
             NewsFeedUiState.Success(
-                feed = sampleNewsResources.mapToUserNewsResources(userData),
+                feed = sampleNewsResources
+                    .mapToUserNewsResources(userData)
+                    .mapToSelectionUserNewsResources(),
             ),
             viewModel.feedState.value,
         )
@@ -326,7 +329,7 @@ class ForYouViewModelTest {
                 feed = listOf(
                     UserNewsResource(sampleNewsResources[1], userData),
                     UserNewsResource(sampleNewsResources[2], userData),
-                ),
+                ).mapToSelectionUserNewsResources(),
             ),
             viewModel.feedState.value,
         )
@@ -426,7 +429,7 @@ class ForYouViewModelTest {
                 feed = listOf(
                     UserNewsResource(newsResource = sampleNewsResources[1], userDataExpected),
                     UserNewsResource(newsResource = sampleNewsResources[2], userDataExpected),
-                ),
+                ).mapToSelectionUserNewsResources(),
             ),
             viewModel.feedState.value,
         )

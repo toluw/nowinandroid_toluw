@@ -28,6 +28,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
+import com.google.samples.apps.nowinandroid.core.model.data.mapToSelectionUserNewsResources
 import com.google.samples.apps.nowinandroid.core.rules.GrantPostNotificationsPermissionRule
 import com.google.samples.apps.nowinandroid.core.testing.data.followableTopicTestData
 import com.google.samples.apps.nowinandroid.core.testing.data.userNewsResourcesTestData
@@ -244,7 +245,7 @@ class ForYouScreenTest {
                 isSyncing = false,
                 onboardingUiState = OnboardingUiState.NotShown,
                 feedState = NewsFeedUiState.Success(
-                    feed = userNewsResourcesTestData,
+                    feed = userNewsResourcesTestData.mapToSelectionUserNewsResources(),
                 ),
                 onTopicCheckedChanged = { _, _ -> },
                 onTopicClick = {},

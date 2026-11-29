@@ -23,12 +23,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.samples.apps.nowinandroid.core.data.repository.UserDataRepository
 import com.google.samples.apps.nowinandroid.core.data.repository.UserNewsResourceRepository
+import com.google.samples.apps.nowinandroid.core.model.data.SelectionUserNewsResource
 import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
 import com.google.samples.apps.nowinandroid.core.ui.NewsFeedUiState
 import com.google.samples.apps.nowinandroid.core.ui.NewsFeedUiState.Loading
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -46,15 +50,23 @@ class BookmarksViewModel @Inject constructor(
     var activeUserNewsResource by mutableStateOf<UserNewsResource?>(null)
     var showNoteBottomSheet by mutableStateOf(false)
 
-    val feedUiState: StateFlow<NewsFeedUiState> =
-        userNewsResourceRepository.observeAllBookmarked()
-            .map<List<UserNewsResource>, NewsFeedUiState>(NewsFeedUiState::Success)
-            .onStart { emit(Loading) }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = Loading,
-            )
+    val _selectedResources = MutableStateFlow<Set<String>>(setOf())
+    val selectedResources = _selectedResources.asStateFlow()
+
+
+
+    val feedUiState: StateFlow<NewsFeedUiState>
+    = combine(userNewsResourceRepository.observeAllBookmarked(), _selectedResources){bookMarkResources, selections ->
+      bookMarkResources.map {
+          SelectionUserNewsResource(isSelected = selections.contains(it.id), userNewsResource = it)
+      }
+    }.map<List<SelectionUserNewsResource>, NewsFeedUiState>(NewsFeedUiState::Success)
+        .onStart { emit(Loading) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = Loading,
+        )
 
     fun removeFromSavedResources(newsResourceId: String) {
         viewModelScope.launch {
@@ -62,6 +74,13 @@ class BookmarksViewModel @Inject constructor(
             lastRemovedBookmarkId = newsResourceId
             userDataRepository.setNewsResourceBookmarked(newsResourceId, false)
         }
+    }
+
+    fun batchRemoveFromSavedResources(newsResourceIds: Set<String>){
+        viewModelScope.launch {
+            userDataRepository.setNewsResourcesBookmarked(newsResourceIds,false)
+        }
+
     }
 
     fun shouldShowNoteBottomSheet(userNewsResource: UserNewsResource) {

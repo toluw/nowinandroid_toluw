@@ -95,6 +95,7 @@ import com.google.samples.apps.nowinandroid.core.designsystem.component.scrollba
 import com.google.samples.apps.nowinandroid.core.designsystem.icon.NiaIcons
 import com.google.samples.apps.nowinandroid.core.designsystem.theme.NiaTheme
 import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.mapToSelectionUserNewsResources
 import com.google.samples.apps.nowinandroid.core.ui.DevicePreviews
 import com.google.samples.apps.nowinandroid.core.ui.NewsFeedUiState
 import com.google.samples.apps.nowinandroid.core.ui.TrackScreenViewEvent
@@ -508,7 +509,7 @@ fun ForYouScreenPopulatedFeed(
             isSyncing = false,
             onboardingUiState = OnboardingUiState.NotShown,
             feedState = NewsFeedUiState.Success(
-                feed = userNewsResources,
+                feed = userNewsResources.mapToSelectionUserNewsResources(),
             ),
             onTopicCheckedChanged = { _, _ -> },
             saveFollowedTopics = {},
@@ -530,7 +531,7 @@ fun ForYouScreenOfflinePopulatedFeed(
             isSyncing = false,
             onboardingUiState = OnboardingUiState.NotShown,
             feedState = NewsFeedUiState.Success(
-                feed = userNewsResources,
+                feed = userNewsResources.mapToSelectionUserNewsResources(),
             ),
             onTopicCheckedChanged = { _, _ -> },
             saveFollowedTopics = {},
@@ -555,7 +556,7 @@ fun ForYouScreenTopicSelection(
                     .distinctBy { it.topic.id },
             ),
             feedState = NewsFeedUiState.Success(
-                feed = userNewsResources,
+                feed = userNewsResources.mapToSelectionUserNewsResources(),
             ),
             onTopicCheckedChanged = { _, _ -> },
             saveFollowedTopics = {},
@@ -594,7 +595,7 @@ fun ForYouScreenPopulatedAndLoading(
             isSyncing = true,
             onboardingUiState = OnboardingUiState.Loading,
             feedState = NewsFeedUiState.Success(
-                feed = userNewsResources,
+                feed = userNewsResources.mapToSelectionUserNewsResources(),
             ),
             onTopicCheckedChanged = { _, _ -> },
             saveFollowedTopics = {},
