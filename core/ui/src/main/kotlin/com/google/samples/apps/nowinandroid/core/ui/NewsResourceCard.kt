@@ -20,6 +20,7 @@ import android.content.ClipData
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
 import android.view.View
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -36,7 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -92,6 +92,9 @@ import java.util.Locale
 fun NewsResourceCardExpanded(
     userNewsResource: UserNewsResource,
     isFromBookMarkScreen: Boolean = false,
+    isMultiSelectOn: Boolean = false,
+    numSelected: Int = 0,
+    isSelected: Boolean = false,
     isBookmarked: Boolean,
     hasBeenViewed: Boolean,
     onToggleBookmark: () -> Unit,
@@ -114,9 +117,16 @@ fun NewsResourceCardExpanded(
         0
     }
 
+    val showMultiSelectCheck = isFromBookMarkScreen && isMultiSelectOn
+
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
+        border = if (showMultiSelectCheck && isSelected) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
+        },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         // Use custom label for accessibility services to communicate button's action to user.
         // Pass null for action to only override the label and not the actual action.
@@ -153,7 +163,16 @@ fun NewsResourceCardExpanded(
                                 },
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        BookmarkButton(isBookmarked, onToggleBookmark)
+                        if (showMultiSelectCheck) {
+                            MultiSelectIcon(
+                                isSelected = isSelected,
+                                modifier = Modifier.testTag(
+                                    "newsResourceCard:multiSelectIcon:${userNewsResource.id}",
+                                ),
+                            )
+                        } else {
+                            BookmarkButton(isBookmarked, onToggleBookmark)
+                        }
                     }
                     Spacer(modifier = Modifier.height(14.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -242,6 +261,31 @@ fun NewsResourceTitle(
     modifier: Modifier = Modifier,
 ) {
     Text(newsResourceTitle, style = MaterialTheme.typography.headlineSmall, modifier = modifier)
+}
+
+@Composable
+fun MultiSelectIcon(
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Icon(
+        imageVector = if (isSelected) {
+            NiaIcons.CheckCircle
+        } else {
+            NiaIcons.RadioButtonUnchecked
+        },
+        contentDescription = if (isSelected) {
+            "Selected"
+        } else {
+            "Not selected"
+        },
+        tint = if (isSelected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -391,6 +435,34 @@ private fun ExpandedNewsResourcePreview(
             Surface {
                 NewsResourceCardExpanded(
                     userNewsResource = userNewsResources[0],
+                    isBookmarked = true,
+                    hasBeenViewed = false,
+                    onToggleBookmark = {},
+                    onClick = {},
+                    onTopicClick = {},
+                )
+            }
+        }
+    }
+}
+
+@Preview("NewsResourceCardExpanded MultiSelect")
+@Composable
+private fun ExpandedNewsResourceMultiSelectPreview(
+    @PreviewParameter(UserNewsResourcePreviewParameterProvider::class)
+    userNewsResources: List<UserNewsResource>,
+) {
+    CompositionLocalProvider(
+        LocalInspectionMode provides true,
+    ) {
+        NiaTheme {
+            Surface {
+                NewsResourceCardExpanded(
+                    userNewsResource = userNewsResources[0],
+                    isFromBookMarkScreen = true,
+                    isMultiSelectOn = true,
+                    numSelected = 1,
+                    isSelected = true,
                     isBookmarked = true,
                     hasBeenViewed = false,
                     onToggleBookmark = {},

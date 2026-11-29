@@ -89,12 +89,15 @@ internal fun BookmarksScreen(
     viewModel: BookmarksViewModel = hiltViewModel(),
 ) {
     val feedState by viewModel.feedUiState.collectAsStateWithLifecycle()
+    val selectedResources by viewModel.selectedResources.collectAsStateWithLifecycle()
 
     Box(modifier) {
         BookmarksScreen(
             feedState = feedState,
             onShowSnackbar = onShowSnackbar,
             removeFromBookmarks = viewModel::removeFromSavedResources,
+            isMultiSelectOn = viewModel.isMultiSelectOn,
+            numSelected = selectedResources.size,
             onNewsResourceViewed = { viewModel.setNewsResourceViewed(it, true) },
             onTopicClick = onTopicClick,
             shouldDisplayUndoBookmark = viewModel.shouldDisplayUndoBookmark,
@@ -135,6 +138,8 @@ internal fun BookmarksScreen(
     onTopicClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     shouldDisplayUndoBookmark: Boolean = false,
+    isMultiSelectOn: Boolean = false,
+    numSelected: Int = 0,
     undoBookmarkRemoval: () -> Unit = {},
     clearUndoState: () -> Unit = {},
     onUpdateNote: (UserNewsResource) -> Unit = {},
@@ -166,6 +171,8 @@ internal fun BookmarksScreen(
                 onNewsResourceViewed = onNewsResourceViewed,
                 onTopicClick = onTopicClick,
                 modifier = modifier,
+                isMultiSelectOn = isMultiSelectOn,
+                numSelected = numSelected,
                 onUpdateNote = onUpdateNote,
             )
         } else {
@@ -194,6 +201,8 @@ private fun BookmarksGrid(
     onNewsResourceViewed: (String) -> Unit,
     onTopicClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    isMultiSelectOn: Boolean = false,
+    numSelected: Int = 0,
     onUpdateNote: (UserNewsResource) -> Unit = {},
 ) {
     val scrollableState = rememberLazyStaggeredGridState()
@@ -215,6 +224,8 @@ private fun BookmarksGrid(
             newsFeed(
                 feedState = feedState,
                 isFromBookMarkScreen = true,
+                isMultiSelectOn = isMultiSelectOn,
+                numSelected = numSelected,
                 onNewsResourcesCheckedChanged = { id, _ -> removeFromBookmarks(id) },
                 onNewsResourceViewed = onNewsResourceViewed,
                 onTopicClick = onTopicClick,

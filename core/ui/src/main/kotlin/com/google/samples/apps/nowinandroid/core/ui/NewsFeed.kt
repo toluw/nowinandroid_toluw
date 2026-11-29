@@ -49,11 +49,13 @@ import com.google.samples.apps.nowinandroid.core.model.data.mapToSelectionUserNe
 fun LazyStaggeredGridScope.newsFeed(
     feedState: NewsFeedUiState,
     isFromBookMarkScreen: Boolean = false,
+    isMultiSelectOn: Boolean = false,
+    numSelected: Int = 0,
     onNewsResourcesCheckedChanged: (String, Boolean) -> Unit,
     onNewsResourceViewed: (String) -> Unit,
     onTopicClick: (String) -> Unit,
     onExpandedCardClick: () -> Unit = {},
-    onUpdateNote: (UserNewsResource) -> Unit = {},
+    onUpdateNote: (UserNewsResource) -> Unit = {}
 ) {
     when (feedState) {
         NewsFeedUiState.Loading -> Unit
@@ -71,6 +73,9 @@ fun LazyStaggeredGridScope.newsFeed(
                 NewsResourceCardExpanded(
                     userNewsResource = userNewsResource,
                     isFromBookMarkScreen = isFromBookMarkScreen,
+                    isMultiSelectOn = isMultiSelectOn,
+                    numSelected = numSelected,
+                    isSelected = selectionUserNewsResource.isSelected,
                     isBookmarked = userNewsResource.isSaved,
                     onClick = {
                         onExpandedCardClick()

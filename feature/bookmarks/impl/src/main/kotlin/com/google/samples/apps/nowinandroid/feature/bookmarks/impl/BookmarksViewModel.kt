@@ -53,6 +53,8 @@ class BookmarksViewModel @Inject constructor(
     val _selectedResources = MutableStateFlow<Set<String>>(setOf())
     val selectedResources = _selectedResources.asStateFlow()
 
+    val isMultiSelectOn by mutableStateOf(false)
+
 
 
     val feedUiState: StateFlow<NewsFeedUiState>
