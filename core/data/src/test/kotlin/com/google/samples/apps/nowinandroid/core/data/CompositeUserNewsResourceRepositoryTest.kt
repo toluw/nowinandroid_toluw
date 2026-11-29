@@ -132,6 +132,20 @@ class CompositeUserNewsResourceRepositoryTest {
             userNewsResources.first(),
         )
     }
+
+    @Test
+    fun whenUpdatingUserNewsResource_newsRepositoryIsUpdated() = runTest {
+        newsRepository.sendNewsResources(sampleNewsResources)
+        userDataRepository.setUserData(emptyUserData)
+
+        val existing = userNewsResourceRepository.observeAll().first().first()
+        val updated = existing.addNote("My saved note")
+
+        userNewsResourceRepository.updateUserNewsResource(updated)
+
+        val result = userNewsResourceRepository.observeAll().first().first { it.id == existing.id }
+        assertEquals("My saved note", result.note)
+    }
 }
 
 private val sampleTopic1 = Topic(

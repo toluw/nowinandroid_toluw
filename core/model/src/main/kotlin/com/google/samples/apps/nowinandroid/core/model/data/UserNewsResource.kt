@@ -62,3 +62,15 @@ data class UserNewsResource internal constructor(
 
 fun List<NewsResource>.mapToUserNewsResources(userData: UserData): List<UserNewsResource> =
     map { UserNewsResource(it, userData) }
+
+fun UserNewsResource.asNewsResource(): NewsResource = NewsResource(
+    id = id,
+    title = title,
+    content = content,
+    url = url,
+    headerImageUrl = headerImageUrl,
+    publishDate = publishDate,
+    type = type,
+    topics = followableTopics.map(FollowableTopic::topic),
+    note = note,
+)

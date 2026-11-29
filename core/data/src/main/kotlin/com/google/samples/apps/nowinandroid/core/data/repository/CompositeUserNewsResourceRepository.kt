@@ -17,6 +17,7 @@
 package com.google.samples.apps.nowinandroid.core.data.repository
 
 import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
+import com.google.samples.apps.nowinandroid.core.model.data.asNewsResource
 import com.google.samples.apps.nowinandroid.core.model.data.mapToUserNewsResources
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -66,4 +67,8 @@ class CompositeUserNewsResourceRepository @Inject constructor(
                     else -> observeAll(NewsResourceQuery(filterNewsIds = bookmarkedNewsResources))
                 }
             }
+
+    override suspend fun updateUserNewsResource(userNewsResource: UserNewsResource) {
+        newsRepository.updateNewsResource(userNewsResource.asNewsResource())
+    }
 }
