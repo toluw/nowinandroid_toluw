@@ -39,8 +39,11 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,6 +79,7 @@ import com.google.samples.apps.nowinandroid.core.ui.UserNewsResourcePreviewParam
 import com.google.samples.apps.nowinandroid.core.ui.newsFeed
 import com.google.samples.apps.nowinandroid.feature.bookmarks.api.R
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BookmarksScreen(
     onTopicClick: (String) -> Unit,
@@ -84,17 +88,37 @@ internal fun BookmarksScreen(
     viewModel: BookmarksViewModel = hiltViewModel(),
 ) {
     val feedState by viewModel.feedUiState.collectAsStateWithLifecycle()
-    BookmarksScreen(
-        feedState = feedState,
-        onShowSnackbar = onShowSnackbar,
-        removeFromBookmarks = viewModel::removeFromSavedResources,
-        onNewsResourceViewed = { viewModel.setNewsResourceViewed(it, true) },
-        onTopicClick = onTopicClick,
-        modifier = modifier,
-        shouldDisplayUndoBookmark = viewModel.shouldDisplayUndoBookmark,
-        undoBookmarkRemoval = viewModel::undoBookmarkRemoval,
-        clearUndoState = viewModel::clearUndoState,
-    )
+
+    Box(modifier) {
+        BookmarksScreen(
+            feedState = feedState,
+            onShowSnackbar = onShowSnackbar,
+            removeFromBookmarks = viewModel::removeFromSavedResources,
+            onNewsResourceViewed = { viewModel.setNewsResourceViewed(it, true) },
+            onTopicClick = onTopicClick,
+            shouldDisplayUndoBookmark = viewModel.shouldDisplayUndoBookmark,
+            undoBookmarkRemoval = viewModel::undoBookmarkRemoval,
+            clearUndoState = viewModel::clearUndoState,
+            onUpdateNote = viewModel::shouldShowNoteBottomSheet,
+        )
+
+        val activeUserNewsResource = viewModel.activeUserNewsResource
+        if (viewModel.showNoteBottomSheet && activeUserNewsResource != null) {
+            ModalBottomSheet(
+                onDismissRequest = viewModel::dismissNoteBottomSheet,
+                sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            ) {
+                NoteBottomSheetView(
+                    modifier = Modifier.fillMaxWidth(),
+                    userNewsResource = activeUserNewsResource,
+                    onNoteUpdated = { updatedResource ->
+                        viewModel.updateUserNewsResource(updatedResource)
+                        viewModel.dismissNoteBottomSheet()
+                    },
+                )
+            }
+        }
+    }
 }
 
 /**
@@ -112,6 +136,7 @@ internal fun BookmarksScreen(
     shouldDisplayUndoBookmark: Boolean = false,
     undoBookmarkRemoval: () -> Unit = {},
     clearUndoState: () -> Unit = {},
+    onUpdateNote: (UserNewsResource) -> Unit = {},
 ) {
     val bookmarkRemovedMessage = stringResource(id = R.string.feature_bookmarks_api_removed)
     val undoText = stringResource(id = R.string.feature_bookmarks_api_undo)
@@ -135,11 +160,12 @@ internal fun BookmarksScreen(
         Loading -> LoadingState(modifier)
         is Success -> if (feedState.feed.isNotEmpty()) {
             BookmarksGrid(
-                feedState,
-                removeFromBookmarks,
-                onNewsResourceViewed,
-                onTopicClick,
-                modifier,
+                feedState = feedState,
+                removeFromBookmarks = removeFromBookmarks,
+                onNewsResourceViewed = onNewsResourceViewed,
+                onTopicClick = onTopicClick,
+                modifier = modifier,
+                onUpdateNote = onUpdateNote,
             )
         } else {
             EmptyState(modifier)
@@ -167,6 +193,7 @@ private fun BookmarksGrid(
     onNewsResourceViewed: (String) -> Unit,
     onTopicClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onUpdateNote: (UserNewsResource) -> Unit = {},
 ) {
     val scrollableState = rememberLazyStaggeredGridState()
     TrackScrollJank(scrollableState = scrollableState, stateName = "bookmarks:grid")
@@ -186,9 +213,11 @@ private fun BookmarksGrid(
         ) {
             newsFeed(
                 feedState = feedState,
+                isFromBookMarkScreen = true,
                 onNewsResourcesCheckedChanged = { id, _ -> removeFromBookmarks(id) },
                 onNewsResourceViewed = onNewsResourceViewed,
                 onTopicClick = onTopicClick,
+                onUpdateNote = onUpdateNote,
             )
             item(span = StaggeredGridItemSpan.FullLine) {
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))

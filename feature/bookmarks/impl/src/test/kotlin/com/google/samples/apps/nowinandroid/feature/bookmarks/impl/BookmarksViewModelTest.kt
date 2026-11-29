@@ -154,4 +154,23 @@ class BookmarksViewModelTest {
         assertIs<Success>(updatedState)
         assertEquals("Important takeaway", updatedState.feed.first().note)
     }
+
+    @Test
+    fun noteBottomSheet_showAndDismiss_updatesState() = runTest {
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.feedUiState.collect() }
+
+        newsRepository.sendNewsResources(newsResourcesTestData)
+        userDataRepository.setNewsResourceBookmarked(newsResourcesTestData[0].id, true)
+        val initialState = viewModel.feedUiState.value
+        assertIs<Success>(initialState)
+        val bookmarkedItem = initialState.feed.first()
+
+        viewModel.shouldShowNoteBottomSheet(bookmarkedItem)
+        assertTrue(viewModel.showNoteBottomSheet)
+        assertEquals(bookmarkedItem, viewModel.activeUserNewsResource)
+
+        viewModel.dismissNoteBottomSheet()
+        assertFalse(viewModel.showNoteBottomSheet)
+        assertEquals(null, viewModel.activeUserNewsResource)
+    }
 }

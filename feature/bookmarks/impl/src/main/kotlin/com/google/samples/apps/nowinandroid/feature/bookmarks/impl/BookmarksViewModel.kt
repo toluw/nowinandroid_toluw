@@ -43,6 +43,8 @@ class BookmarksViewModel @Inject constructor(
 
     var shouldDisplayUndoBookmark by mutableStateOf(false)
     private var lastRemovedBookmarkId: String? = null
+    var activeUserNewsResource by mutableStateOf<UserNewsResource?>(null)
+    var showNoteBottomSheet by mutableStateOf(false)
 
     val feedUiState: StateFlow<NewsFeedUiState> =
         userNewsResourceRepository.observeAllBookmarked()
@@ -60,6 +62,16 @@ class BookmarksViewModel @Inject constructor(
             lastRemovedBookmarkId = newsResourceId
             userDataRepository.setNewsResourceBookmarked(newsResourceId, false)
         }
+    }
+
+    fun shouldShowNoteBottomSheet(userNewsResource: UserNewsResource) {
+        activeUserNewsResource = userNewsResource
+        showNoteBottomSheet = true
+    }
+
+    fun dismissNoteBottomSheet() {
+        showNoteBottomSheet = false
+        activeUserNewsResource = null
     }
 
     fun setNewsResourceViewed(newsResourceId: String, viewed: Boolean) {

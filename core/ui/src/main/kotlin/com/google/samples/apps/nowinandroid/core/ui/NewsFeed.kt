@@ -46,10 +46,12 @@ import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
  */
 fun LazyStaggeredGridScope.newsFeed(
     feedState: NewsFeedUiState,
+    isFromBookMarkScreen: Boolean = false,
     onNewsResourcesCheckedChanged: (String, Boolean) -> Unit,
     onNewsResourceViewed: (String) -> Unit,
     onTopicClick: (String) -> Unit,
     onExpandedCardClick: () -> Unit = {},
+    onUpdateNote: (UserNewsResource) -> Unit = {},
 ) {
     when (feedState) {
         NewsFeedUiState.Loading -> Unit
@@ -65,6 +67,7 @@ fun LazyStaggeredGridScope.newsFeed(
 
                 NewsResourceCardExpanded(
                     userNewsResource = userNewsResource,
+                    isFromBookMarkScreen = isFromBookMarkScreen,
                     isBookmarked = userNewsResource.isSaved,
                     onClick = {
                         onExpandedCardClick()
@@ -83,6 +86,7 @@ fun LazyStaggeredGridScope.newsFeed(
                         )
                     },
                     onTopicClick = onTopicClick,
+                    onUpdateNote = onUpdateNote,
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
                         .animateItem(),

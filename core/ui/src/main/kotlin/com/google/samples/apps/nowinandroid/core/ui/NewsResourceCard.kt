@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -67,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImagePainter
 import coil.compose.rememberAsyncImagePainter
 import com.google.samples.apps.nowinandroid.core.designsystem.R.drawable
+import com.google.samples.apps.nowinandroid.core.designsystem.component.NiaButton
 import com.google.samples.apps.nowinandroid.core.designsystem.component.NiaIconToggleButton
 import com.google.samples.apps.nowinandroid.core.designsystem.component.NiaTopicTag
 import com.google.samples.apps.nowinandroid.core.designsystem.icon.NiaIcons
@@ -89,11 +91,13 @@ import java.util.Locale
 @Composable
 fun NewsResourceCardExpanded(
     userNewsResource: UserNewsResource,
+    isFromBookMarkScreen: Boolean = false,
     isBookmarked: Boolean,
     hasBeenViewed: Boolean,
     onToggleBookmark: () -> Unit,
     onClick: () -> Unit,
     onTopicClick: (String) -> Unit,
+    onUpdateNote: (UserNewsResource) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val clickActionLabel = stringResource(R.string.core_ui_card_tap_action)
@@ -164,6 +168,16 @@ fun NewsResourceCardExpanded(
                     }
                     Spacer(modifier = Modifier.height(14.dp))
                     NewsResourceShortDescription(userNewsResource.content)
+
+                    if(isFromBookMarkScreen){
+                        Spacer(modifier = Modifier.height(16.dp))
+                        NiaButton(onClick = {
+                         onUpdateNote(userNewsResource)
+                        }) {
+                           Text(if(userNewsResource.note.isEmpty()) "Add Note" else "Note")
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(12.dp))
                     NewsResourceTopics(
                         topics = userNewsResource.followableTopics,
