@@ -156,6 +156,43 @@ class OfflineFirstUserDataRepositoryTest {
         }
 
     @Test
+    fun offlineFirstUserDataRepository_bookmark_news_resources_logic_delegates_to_nia_preferences() =
+        testScope.runTest {
+            subject.setNewsResourcesBookmarked(
+                newsResourceIds = setOf("0", "1"),
+                bookmarked = true,
+            )
+
+            assertEquals(
+                setOf("0", "1"),
+                subject.userData
+                    .map { it.bookmarkedNewsResources }
+                    .first(),
+            )
+
+            subject.setNewsResourcesBookmarked(
+                newsResourceIds = setOf("0", "1"),
+                bookmarked = false,
+            )
+
+            assertEquals(
+                emptySet(),
+                subject.userData
+                    .map { it.bookmarkedNewsResources }
+                    .first(),
+            )
+
+            assertEquals(
+                niaPreferencesDataSource.userData
+                    .map { it.bookmarkedNewsResources }
+                    .first(),
+                subject.userData
+                    .map { it.bookmarkedNewsResources }
+                    .first(),
+            )
+        }
+
+    @Test
     fun offlineFirstUserDataRepository_update_viewed_news_resources_delegates_to_nia_preferences() =
         runTest {
             subject.setNewsResourceViewed(newsResourceId = "0", viewed = true)

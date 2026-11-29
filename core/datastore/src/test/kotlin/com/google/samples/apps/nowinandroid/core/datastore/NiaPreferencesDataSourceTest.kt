@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -85,5 +86,14 @@ class NiaPreferencesDataSourceTest {
     fun userShouldUseDynamicColorIsTrueWhenSet() = testScope.runTest {
         subject.setDynamicColorPreference(true)
         assertTrue(subject.userData.first().useDynamicColor)
+    }
+
+    @Test
+    fun setNewsResourcesBookmarked_updatesMultipleBookmarks() = testScope.runTest {
+        subject.setNewsResourcesBookmarked(setOf("1", "2", "3"), true)
+        assertEquals(setOf("1", "2", "3"), subject.userData.first().bookmarkedNewsResources)
+
+        subject.setNewsResourcesBookmarked(setOf("1", "3"), false)
+        assertEquals(setOf("2"), subject.userData.first().bookmarkedNewsResources)
     }
 }

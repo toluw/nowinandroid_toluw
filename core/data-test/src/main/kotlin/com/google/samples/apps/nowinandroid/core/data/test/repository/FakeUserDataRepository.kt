@@ -47,6 +47,13 @@ class FakeUserDataRepository @Inject constructor(
         niaPreferencesDataSource.setNewsResourceBookmarked(newsResourceId, bookmarked)
     }
 
+    override suspend fun setNewsResourcesBookmarked(
+        newsResourceIds: Set<String>,
+        bookmarked: Boolean,
+    ) {
+        niaPreferencesDataSource.setNewsResourcesBookmarked(newsResourceIds, bookmarked)
+    }
+
     override suspend fun setNewsResourceViewed(newsResourceId: String, viewed: Boolean) =
         niaPreferencesDataSource.setNewsResourceViewed(newsResourceId, viewed)
 

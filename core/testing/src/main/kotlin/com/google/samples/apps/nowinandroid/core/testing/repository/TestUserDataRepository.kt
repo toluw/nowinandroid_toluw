@@ -62,11 +62,18 @@ class TestUserDataRepository : UserDataRepository {
     }
 
     override suspend fun setNewsResourceBookmarked(newsResourceId: String, bookmarked: Boolean) {
+        setNewsResourcesBookmarked(setOf(newsResourceId), bookmarked)
+    }
+
+    override suspend fun setNewsResourcesBookmarked(
+        newsResourceIds: Set<String>,
+        bookmarked: Boolean,
+    ) {
         currentUserData.let { current ->
             val bookmarkedNews = if (bookmarked) {
-                current.bookmarkedNewsResources + newsResourceId
+                current.bookmarkedNewsResources + newsResourceIds
             } else {
-                current.bookmarkedNewsResources - newsResourceId
+                current.bookmarkedNewsResources - newsResourceIds
             }
 
             _userData.tryEmit(current.copy(bookmarkedNewsResources = bookmarkedNews))

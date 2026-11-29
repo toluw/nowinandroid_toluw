@@ -121,13 +121,19 @@ class NiaPreferencesDataSource @Inject constructor(
     }
 
     suspend fun setNewsResourceBookmarked(newsResourceId: String, bookmarked: Boolean) {
+        setNewsResourcesBookmarked(setOf(newsResourceId), bookmarked)
+    }
+
+    suspend fun setNewsResourcesBookmarked(newsResourceIds: Set<String>, bookmarked: Boolean) {
         try {
-            userPreferences.updateData {
-                it.copy {
-                    if (bookmarked) {
-                        bookmarkedNewsResourceIds.put(newsResourceId, true)
-                    } else {
-                        bookmarkedNewsResourceIds.remove(newsResourceId)
+            userPreferences.updateData { prefs ->
+                prefs.copy {
+                    newsResourceIds.forEach { id ->
+                        if (bookmarked) {
+                            bookmarkedNewsResourceIds.put(id, true)
+                        } else {
+                            bookmarkedNewsResourceIds.remove(id)
+                        }
                     }
                 }
             }
