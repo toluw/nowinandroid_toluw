@@ -285,4 +285,5 @@ private fun testNewsResource(
     headerImageUrl = "",
     publishDate = Instant.fromEpochMilliseconds(millisSinceEpoch),
     type = "Article 📚",
+    note = "",
 )

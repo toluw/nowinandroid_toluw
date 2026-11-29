@@ -549,6 +549,7 @@ private val sampleNewsResources = listOf(
                 imageUrl = "image URL",
             ),
         ),
+        note = "",
     ),
     NewsResource(
         id = "2",
@@ -570,6 +571,7 @@ private val sampleNewsResources = listOf(
                 imageUrl = "image URL",
             ),
         ),
+        note = "",
     ),
     NewsResource(
         id = "3",
@@ -589,5 +591,6 @@ private val sampleNewsResources = listOf(
                 imageUrl = "image URL",
             ),
         ),
+        note = "",
     ),
 )

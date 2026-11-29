@@ -256,5 +256,6 @@ private val sampleNewsResources = listOf(
                 imageUrl = "image URL",
             ),
         ),
+        note = "",
     ),
 )

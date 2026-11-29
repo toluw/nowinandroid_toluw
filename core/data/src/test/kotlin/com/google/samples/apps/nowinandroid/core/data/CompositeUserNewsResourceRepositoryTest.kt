@@ -165,6 +165,7 @@ private val sampleNewsResources = listOf(
         publishDate = Instant.parse("2021-11-09T00:00:00.000Z"),
         type = "Video 📺",
         topics = listOf(sampleTopic1),
+        note = "",
     ),
     NewsResource(
         id = "2",
@@ -177,6 +178,7 @@ private val sampleNewsResources = listOf(
         publishDate = Instant.parse("2021-11-01T00:00:00.000Z"),
         type = "Video 📺",
         topics = listOf(sampleTopic1, sampleTopic2),
+        note = "",
     ),
     NewsResource(
         id = "3",
@@ -187,5 +189,6 @@ private val sampleNewsResources = listOf(
         publishDate = Instant.parse("2021-11-08T00:00:00.000Z"),
         type = "Video 📺",
         topics = listOf(sampleTopic2),
+        note = "",
     ),
 )

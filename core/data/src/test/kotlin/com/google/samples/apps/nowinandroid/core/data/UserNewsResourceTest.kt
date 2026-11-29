@@ -63,6 +63,7 @@ class UserNewsResourceTest {
                     imageUrl = "Topic 2 image URL",
                 ),
             ),
+            note = "Test news note",
         )
 
         val userData = UserData(
@@ -84,6 +85,7 @@ class UserNewsResourceTest {
         assertEquals(newsResource1.url, userNewsResource.url)
         assertEquals(newsResource1.headerImageUrl, userNewsResource.headerImageUrl)
         assertEquals(newsResource1.publishDate, userNewsResource.publishDate)
+        assertEquals(newsResource1.note, userNewsResource.note)
 
         // Check that each Topic has been converted to a FollowedTopic correctly.
         assertEquals(newsResource1.topics.size, userNewsResource.followableTopics.size)

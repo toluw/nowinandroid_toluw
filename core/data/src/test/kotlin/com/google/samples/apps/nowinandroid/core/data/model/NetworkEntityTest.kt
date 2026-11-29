@@ -58,6 +58,7 @@ class NetworkEntityTest {
                 headerImageUrl = "headerImageUrl",
                 publishDate = Instant.fromEpochMilliseconds(1),
                 type = "Article 📚",
+                note = "note",
             )
         val entity = networkModel.asEntity()
 
@@ -68,6 +69,7 @@ class NetworkEntityTest {
         assertEquals("headerImageUrl", entity.headerImageUrl)
         assertEquals(Instant.fromEpochMilliseconds(1), entity.publishDate)
         assertEquals("Article 📚", entity.type)
+        assertEquals("note", entity.note)
     }
 
     @Test
@@ -104,6 +106,7 @@ class NetworkEntityTest {
             publishDate = Instant.fromEpochMilliseconds(1),
             type = "Article 📚",
             topics = listOf("1", "2"),
+            note = "note",
         )
 
         val networkTopics = listOf(
@@ -134,6 +137,7 @@ class NetworkEntityTest {
             publishDate = Instant.fromEpochMilliseconds(1),
             type = "Article 📚",
             topics = networkTopics.map(NetworkTopic::asExternalModel),
+            note = "note",
         )
         assertEquals(expected, networkNewsResource.asExternalModel(networkTopics))
     }

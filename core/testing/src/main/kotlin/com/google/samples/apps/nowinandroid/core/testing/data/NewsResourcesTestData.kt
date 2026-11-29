@@ -31,6 +31,7 @@ val newsResourcesTestData: List<NewsResource> = listOf(
         publishDate = Instant.parse("2021-11-09T00:00:00.000Z"),
         type = "Codelab",
         topics = listOf(topicsTestData[1]),
+        note = "",
     ),
     NewsResource(
         id = "2",
@@ -44,6 +45,7 @@ val newsResourcesTestData: List<NewsResource> = listOf(
         publishDate = Instant.parse("2021-11-09T00:00:00.000Z"),
         type = "Video 📺",
         topics = listOf(topicsTestData[0], topicsTestData[1]),
+        note = "",
     ),
     NewsResource(
         id = "3",
@@ -57,6 +59,7 @@ val newsResourcesTestData: List<NewsResource> = listOf(
         publishDate = Instant.parse("2021-11-01T00:00:00.000Z"),
         type = "Video 📺",
         topics = listOf(topicsTestData[2]),
+        note = "",
     ),
     NewsResource(
         id = "4",
@@ -68,5 +71,6 @@ val newsResourcesTestData: List<NewsResource> = listOf(
         publishDate = Instant.parse("2022-10-01T00:00:00.000Z"),
         type = "",
         topics = listOf(topicsTestData[2]),
+        note = "",
     ),
 )

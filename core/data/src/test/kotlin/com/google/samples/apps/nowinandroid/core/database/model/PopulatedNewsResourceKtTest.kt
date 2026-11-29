@@ -34,6 +34,7 @@ class PopulatedNewsResourceKtTest {
                 headerImageUrl = "headerImageUrl",
                 type = "Video 📺",
                 publishDate = Instant.fromEpochMilliseconds(1),
+                note = "note",
             ),
             topics = listOf(
                 TopicEntity(
@@ -67,6 +68,7 @@ class PopulatedNewsResourceKtTest {
                         imageUrl = "image URL",
                     ),
                 ),
+                note = "note",
             ),
             newsResource,
         )
