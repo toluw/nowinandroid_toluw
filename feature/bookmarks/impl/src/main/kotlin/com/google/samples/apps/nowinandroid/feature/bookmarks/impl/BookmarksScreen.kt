@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
@@ -40,8 +42,11 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -63,10 +68,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.samples.apps.nowinandroid.core.designsystem.component.NiaButton
 import com.google.samples.apps.nowinandroid.core.designsystem.component.NiaLoadingWheel
 import com.google.samples.apps.nowinandroid.core.designsystem.component.scrollbar.DraggableScrollbar
 import com.google.samples.apps.nowinandroid.core.designsystem.component.scrollbar.rememberDraggableScroller
 import com.google.samples.apps.nowinandroid.core.designsystem.component.scrollbar.scrollbarState
+import com.google.samples.apps.nowinandroid.core.designsystem.icon.NiaIcons
 import com.google.samples.apps.nowinandroid.core.designsystem.theme.LocalTintTheme
 import com.google.samples.apps.nowinandroid.core.designsystem.theme.NiaTheme
 import com.google.samples.apps.nowinandroid.core.model.data.UserNewsResource
@@ -106,6 +113,8 @@ internal fun BookmarksScreen(
             onUpdateNote = viewModel::shouldShowNoteBottomSheet,
             onToggleSelection = {},
             onInitMultiSelect = {},
+            onClearAllSelection = {},
+            onSubmitMultiSelection = {},
         )
 
         val activeUserNewsResource = viewModel.activeUserNewsResource
@@ -147,6 +156,8 @@ internal fun BookmarksScreen(
     onUpdateNote: (UserNewsResource) -> Unit = {},
     onToggleSelection: (String) -> Unit = {},
     onInitMultiSelect: (String) -> Unit = {},
+    onClearAllSelection: () -> Unit = {},
+    onSubmitMultiSelection: () -> Unit = {},
 ) {
     val bookmarkRemovedMessage = stringResource(id = R.string.feature_bookmarks_api_removed)
     val undoText = stringResource(id = R.string.feature_bookmarks_api_undo)
@@ -180,6 +191,8 @@ internal fun BookmarksScreen(
                 onUpdateNote = onUpdateNote,
                 onToggleSelection = onToggleSelection,
                 onInitMultiSelect = onInitMultiSelect,
+                onClearAllSelection = onClearAllSelection,
+                onSubmitMultiSelection = onSubmitMultiSelection,
             )
         } else {
             EmptyState(modifier)
@@ -212,59 +225,79 @@ private fun BookmarksGrid(
     onUpdateNote: (UserNewsResource) -> Unit = {},
     onToggleSelection: (String) -> Unit = {},
     onInitMultiSelect: (String) -> Unit = {},
+    onClearAllSelection: () -> Unit = {},
+    onSubmitMultiSelection: () -> Unit = {}
 ) {
     val scrollableState = rememberLazyStaggeredGridState()
     TrackScrollJank(scrollableState = scrollableState, stateName = "bookmarks:grid")
-    Box(
-        modifier = modifier
-            .fillMaxSize(),
+
+    Column(
+        modifier = modifier.fillMaxSize(),
     ) {
-        LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Adaptive(300.dp),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalItemSpacing = 24.dp,
-            state = scrollableState,
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag("bookmarks:feed"),
-        ) {
-            newsFeed(
-                feedState = feedState,
-                isFromBookMarkScreen = true,
-                isMultiSelectOn = isMultiSelectOn,
+        if (isMultiSelectOn) {
+            MultiSelectionIndicator(
                 numSelected = numSelected,
-                onNewsResourcesCheckedChanged = { id, _ -> removeFromBookmarks(id) },
-                onNewsResourceViewed = onNewsResourceViewed,
-                onTopicClick = onTopicClick,
-                onUpdateNote = onUpdateNote,
-                onToggleSelection = onToggleSelection,
-                onInitMultiSelect = onInitMultiSelect,
+                onClearAllSelection = onClearAllSelection,
+                onSubmitMultiSelection = onSubmitMultiSelection,
             )
-            item(span = StaggeredGridItemSpan.FullLine) {
-                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
-            }
         }
-        val itemsAvailable = when (feedState) {
-            Loading -> 1
-            is Success -> feedState.feed.size
-        }
-        val scrollbarState = scrollableState.scrollbarState(
-            itemsAvailable = itemsAvailable,
-        )
-        scrollableState.DraggableScrollbar(
+
+        Box(
             modifier = Modifier
-                .fillMaxHeight()
-                .windowInsetsPadding(WindowInsets.systemBars)
-                .padding(horizontal = 2.dp)
-                .align(Alignment.CenterEnd),
-            state = scrollbarState,
-            orientation = Orientation.Vertical,
-            onThumbMoved = scrollableState.rememberDraggableScroller(
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Adaptive(300.dp),
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalItemSpacing = 24.dp,
+                state = scrollableState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("bookmarks:feed"),
+            ) {
+                newsFeed(
+                    feedState = feedState,
+                    isFromBookMarkScreen = true,
+                    isMultiSelectOn = isMultiSelectOn,
+                    numSelected = numSelected,
+                    onNewsResourcesCheckedChanged = { id, _ -> removeFromBookmarks(id) },
+                    onNewsResourceViewed = onNewsResourceViewed,
+                    onTopicClick = onTopicClick,
+                    onUpdateNote = onUpdateNote,
+                    onToggleSelection = onToggleSelection,
+                    onInitMultiSelect = onInitMultiSelect,
+                )
+                item(span = StaggeredGridItemSpan.FullLine) {
+                    Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
+                }
+            }
+            val itemsAvailable = when (feedState) {
+                Loading -> 1
+                is Success -> feedState.feed.size
+            }
+            val scrollbarState = scrollableState.scrollbarState(
                 itemsAvailable = itemsAvailable,
-            ),
-        )
+            )
+            scrollableState.DraggableScrollbar(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .windowInsetsPadding(WindowInsets.systemBars)
+                    .padding(horizontal = 2.dp)
+                    .align(Alignment.CenterEnd),
+                state = scrollbarState,
+                orientation = Orientation.Vertical,
+                onThumbMoved = scrollableState.rememberDraggableScroller(
+                    itemsAvailable = itemsAvailable,
+                ),
+            )
+        }
+
+
     }
+
+
 }
 
 @Composable
@@ -302,6 +335,71 @@ private fun EmptyState(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun MultiSelectionIndicator(
+    numSelected: Int,
+    onClearAllSelection: () -> Unit,
+    onSubmitMultiSelection: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("bookmarks:multiSelectIndicator"),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        tonalElevation = 2.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = onClearAllSelection,
+                modifier = Modifier.testTag("bookmarks:clearSelection"),
+            ) {
+                Icon(
+                    imageVector = NiaIcons.Close,
+                    contentDescription = "Clear selection",
+                )
+            }
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = "$numSelected selected",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            NiaButton(
+                onClick = onSubmitMultiSelection,
+                enabled = numSelected > 0,
+                modifier = Modifier.testTag("bookmarks:submitMultiSelection"),
+                text = { Text("Unbookmark") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = NiaIcons.BookmarkBorder,
+                        contentDescription = null,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun MultiSelectionIndicatorPreview() {
+    NiaTheme {
+        MultiSelectionIndicator(
+            numSelected = 3,
+            onClearAllSelection = {},
+            onSubmitMultiSelection = {},
         )
     }
 }
