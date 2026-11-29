@@ -24,6 +24,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.draganddrop.dragAndDropSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -101,6 +101,7 @@ fun NewsResourceCardExpanded(
     onClick: () -> Unit,
     onTopicClick: (String) -> Unit,
     onUpdateNote: (UserNewsResource) -> Unit = {},
+    onLongPressed: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val clickActionLabel = stringResource(R.string.core_ui_card_tap_action)
@@ -120,7 +121,6 @@ fun NewsResourceCardExpanded(
     val showMultiSelectCheck = isFromBookMarkScreen && isMultiSelectOn
 
     Card(
-        onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         border = if (showMultiSelectCheck && isSelected) {
             BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
@@ -128,15 +128,17 @@ fun NewsResourceCardExpanded(
             null
         },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        // Use custom label for accessibility services to communicate button's action to user.
-        // Pass null for action to only override the label and not the actual action.
-        modifier = modifier
-            .semantics {
-                onClick(label = clickActionLabel, action = null)
-            }
-            .testTag("newsResourceCard:${userNewsResource.id}"),
+        modifier = modifier,
     ) {
-        Column {
+        Column(
+            modifier = Modifier
+                .combinedClickable(
+                    onClick = onClick,
+                    onClickLabel = clickActionLabel,
+                    onLongClick = { onLongPressed(userNewsResource.id) },
+                )
+                .testTag("newsResourceCard:${userNewsResource.id}"),
+        ) {
             if (!userNewsResource.headerImageUrl.isNullOrEmpty()) {
                 Row {
                     NewsResourceHeaderImage(userNewsResource.headerImageUrl)
