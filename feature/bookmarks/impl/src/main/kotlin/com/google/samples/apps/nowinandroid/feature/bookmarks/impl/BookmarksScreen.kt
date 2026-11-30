@@ -111,10 +111,10 @@ internal fun BookmarksScreen(
             undoBookmarkRemoval = viewModel::undoBookmarkRemoval,
             clearUndoState = viewModel::clearUndoState,
             onUpdateNote = viewModel::shouldShowNoteBottomSheet,
-            onToggleSelection = {},
-            onInitMultiSelect = {},
-            onClearAllSelection = {},
-            onSubmitMultiSelection = {},
+            onToggleSelection = viewModel::onToggleSelection,
+            onInitMultiSelect = viewModel::onInitMultiSelection,
+            onClearAllSelection = viewModel::onClearAllSelection,
+            onSubmitMultiSelection = viewModel::onSubmitMultiSelection,
         )
 
         val activeUserNewsResource = viewModel.activeUserNewsResource

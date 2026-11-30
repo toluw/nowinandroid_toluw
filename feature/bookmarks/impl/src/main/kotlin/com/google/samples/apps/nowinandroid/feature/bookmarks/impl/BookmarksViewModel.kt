@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -53,7 +54,7 @@ class BookmarksViewModel @Inject constructor(
     val _selectedResources = MutableStateFlow<Set<String>>(setOf())
     val selectedResources = _selectedResources.asStateFlow()
 
-    val isMultiSelectOn by mutableStateOf(false)
+    var isMultiSelectOn by mutableStateOf(false)
 
 
 
@@ -78,9 +79,37 @@ class BookmarksViewModel @Inject constructor(
         }
     }
 
-    fun batchRemoveFromSavedResources(newsResourceIds: Set<String>){
+
+    fun onClearAllSelection(){
+       isMultiSelectOn = false
+        _selectedResources.value = emptySet()
+
+    }
+
+
+    fun onToggleSelection(newsResourceId: String){
+        _selectedResources.update {
+            if(it.contains(newsResourceId)){
+               it + newsResourceId
+            }else{
+                it - newsResourceId
+            }
+        }
+    }
+
+    fun onInitMultiSelection(newsResourceId: String){
+        isMultiSelectOn = true
+        onToggleSelection(newsResourceId)
+    }
+
+    fun onSubmitMultiSelection(){
+        batchRemoveFromSavedResources()
+        onClearAllSelection()
+    }
+
+    fun batchRemoveFromSavedResources(){
         viewModelScope.launch {
-            userDataRepository.setNewsResourcesBookmarked(newsResourceIds,false)
+            userDataRepository.setNewsResourcesBookmarked(_selectedResources.value,false)
         }
 
     }
