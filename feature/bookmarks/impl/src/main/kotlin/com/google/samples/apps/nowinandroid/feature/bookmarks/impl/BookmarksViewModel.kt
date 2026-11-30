@@ -90,9 +90,9 @@ class BookmarksViewModel @Inject constructor(
     fun onToggleSelection(newsResourceId: String){
         _selectedResources.update {
             if(it.contains(newsResourceId)){
-               it + newsResourceId
+               it - newsResourceId
             }else{
-                it - newsResourceId
+                it + newsResourceId
             }
         }
     }
