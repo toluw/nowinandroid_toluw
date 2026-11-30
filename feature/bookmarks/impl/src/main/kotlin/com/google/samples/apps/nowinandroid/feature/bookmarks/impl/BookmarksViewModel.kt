@@ -108,8 +108,9 @@ class BookmarksViewModel @Inject constructor(
     }
 
     fun batchRemoveFromSavedResources(){
+        val selectedResources = _selectedResources.value
         viewModelScope.launch {
-            userDataRepository.setNewsResourcesBookmarked(_selectedResources.value,false)
+            userDataRepository.setNewsResourcesBookmarked(selectedResources,false)
         }
 
     }
